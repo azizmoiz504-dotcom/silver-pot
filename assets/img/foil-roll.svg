@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-label="Aluminium foil roll (photo coming soon)">
+  <defs>
+    <linearGradient id="roll" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d93a3"/><stop offset=".18" stop-color="#f4f6fa"/><stop offset=".38" stop-color="#b9bfcc"/>
+      <stop offset=".62" stop-color="#e7eaf0"/><stop offset=".85" stop-color="#7d8395"/><stop offset="1" stop-color="#5b6072"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9ecf2"/><stop offset=".35" stop-color="#b8bfcc"/><stop offset=".55" stop-color="#f6f7fa"/>
+      <stop offset=".8" stop-color="#a9b0be"/><stop offset="1" stop-color="#d8dce4"/>
+    </linearGradient>
+    <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a4128"/><stop offset=".55" stop-color="#9b7a52"/><stop offset="1" stop-color="#c9a77a"/></radialGradient>
+  </defs>
+  <path d="M150 120 L820 120 L760 430 L40 430 Z" fill="url(#sheet)" opacity=".95"/>
+  <path d="M150 120 L820 120 L800 160 L130 160 Z" fill="#000" opacity=".12"/>
+  <rect x="150" y="60" width="680" height="76" rx="12" fill="url(#roll)"/>
+  <ellipse cx="830" cy="98" rx="18" ry="38" fill="#c8cdd7"/>
+  <ellipse cx="830" cy="98" rx="11" ry="24" fill="url(#core)"/>
+  <ellipse cx="830" cy="98" rx="5" ry="11" fill="#2a1f14"/>
+</svg>
