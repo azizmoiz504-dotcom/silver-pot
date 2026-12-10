@@ -1,6 +1,6 @@
 /* Silver Pot — homepage choreography */
 (function () {
-  const { $, $$, reduce, hasGSAP, initReveals, initThemes, runLoader, ICON } = window.SPCore;
+  const { $, $$, reduce, hasGSAP, initReveals, initThemes, initChapters, runLoader, enterFromTransition, splitChars, scrollToTarget } = window.SPCore;
   const SP = window.SP;
 
   /* ---------- build collection panels' chips + stages from data ---------- */
@@ -20,15 +20,20 @@
   if (!hasGSAP) return;
 
   /* ---------- hero intro ---------- */
-  function heroIntro() {
+  const word = $('[data-chars]');
+  const chars = word && !reduce ? splitChars(word) : [];
+  function heroIntro(delay = 0) {
     if (reduce) return;
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.hero__title .line > span', { yPercent: 115, rotate: 3, duration: 1.6, stagger: 0.1 })
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay });
+    tl.from(chars, { yPercent: 120, rotateX: -80, opacity: 0, duration: 1.5, stagger: 0.045 }, 0)
+      .from('.hero__title .line:not(:first-child) > span', { yPercent: 115, rotate: 3, duration: 1.6, stagger: 0.1 }, 0.18)
       .from('.hero__eyebrow', { opacity: 0, y: 20, duration: 1 }, 0.2)
       .from('.hero__star', { scale: 0, rotate: -200, duration: 1.4, ease: 'back.out(2)' }, 0.5)
       .from('.hero__lede, .hero__cta > *', { opacity: 0, y: 30, duration: 1.2, stagger: 0.08 }, 0.55)
       .from('.hero__meta', { opacity: 0, duration: 1 }, 0.8)
-      .from('.nav > *', { opacity: 0, y: -20, duration: 1, stagger: 0.08 }, 0.4);
+      .from('.nav .brand > span, .nav__links, .nav__right', { opacity: 0, y: -20, duration: 1, stagger: 0.08 }, 0.4);
+    // a glint runs across the letters once they land
+    chars.length && tl.to(chars, { color: '#fff9c4', duration: 0.18, stagger: 0.04, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 1.3);
   }
 
   // hero scroll: foil irons out, text drifts
@@ -90,6 +95,8 @@
       imgs.forEach((img, i) => {
         gsap.fromTo(img, { xPercent: 30 + i * 25, rotate: (i - 1) * 8, scale: 0.85 }, { xPercent: -10 - i * 12, rotate: (i - 1) * -4, scale: 1, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
       });
+      const num = $('.panel__bgnum', panel);
+      num && gsap.fromTo(num, { xPercent: 35 }, { xPercent: -35, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
       gsap.from($$('.panel__title, .panel__blurb, .panel__chips li', panel), { opacity: 0, y: 40, stagger: 0.03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 70%' } });
     });
   });
@@ -124,7 +131,7 @@
     gsap.from('.bigcta__title .line > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.bigcta', start: 'top 70%' } });
 
     // footer wordmark
-    gsap.from('.footer__word span', { yPercent: 100, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: '.footer__word', start: 'top 95%' } });
+    gsap.from('.footer__word span', { yPercent: 100, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.04, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.footer__word', start: 'top 95%' } });
   }
 
   /* ---------- contact form → mailto ---------- */
@@ -141,12 +148,25 @@
   /* ---------- range cards open enquiry ---------- */
   $$('[data-range]').forEach((c) => c.addEventListener('click', () => {
     const sel = $('[data-contact-form] select'); if (sel) sel.value = c.dataset.range;
-    window.SPCore.scrollToTarget(document.getElementById('contact'));
+    scrollToTarget(document.getElementById('contact'));
+    setTimeout(() => $('#c-msg') && $('#c-msg').focus({ preventScroll: true }), 900);
   }));
 
   /* ---------- boot ---------- */
+  // pins change the page height, so a #hash in the URL is resolved only once they exist
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function toHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && id !== 'top' ? document.getElementById(id) : null;
+    if (!el) return;
+    ScrollTrigger.refresh();
+    scrollToTarget(el, { immediate: true, duration: 0 });
+    if (!window.SPCore.lenis) el.scrollIntoView();
+  }
   initReveals();
   initThemes();
-  runLoader(() => { heroIntro(); ScrollTrigger.refresh(); });
+  initChapters();
+  const viaTransition = enterFromTransition();
+  runLoader(() => { heroIntro(viaTransition ? 0.45 : 0); ScrollTrigger.refresh(); toHash(); });
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();

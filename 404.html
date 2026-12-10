@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found · Silver Pot</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#06081c">
+  <base href="/silver-pot/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.remove('no-js');</script>
+</head>
+<body data-page="404">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 100 100"><polygon points="50.0,2.0 61.8,35.8 97.6,36.5 69.0,58.2 79.4,92.5 50.0,72.0 20.6,92.5 31.0,58.2 2.4,36.5 38.2,35.8"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</svg>
+<main id="main" class="nf">
+  <canvas class="hero__foil" data-foil aria-hidden="true"></canvas>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="container">
+    <p class="eyebrow"><span class="dot"></span> Error 404</p>
+    <h1 class="chrome-text">404</h1>
+    <p>This page got lost in the foil. Smooth it out and head back to something we actually make.</p>
+    <div class="hero__cta">
+      <a class="btn btn--light" href="index.html">Back home <svg><use href="#arrow"/></svg></a>
+      <a class="btn btn--ghost" href="products.html">Browse the catalogue</a>
+    </div>
+  </div>
+</main>
+<script src="assets/js/foil.js"></script>
+<script>window.FoilCanvas && window.FoilCanvas(document.querySelector('[data-foil]'), { quality: 0.5, calm: 0.1 });</script>
+</body>
+</html>

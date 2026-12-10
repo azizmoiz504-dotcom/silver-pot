@@ -1,6 +1,6 @@
 /* Silver Pot — catalogue: filter, search, quick view, deep links */
 (function () {
-  const { $, $$, reduce, hasGSAP, fine, lenis, ICON, initReveals, scrollToTarget } = window.SPCore;
+  const { $, $$, esc, reduce, hasGSAP, fine, ICON, initReveals, scrollToTarget, setInert, pushDialog, popDialog, lock, unlock, enterFromTransition } = window.SPCore;
   const SP = window.SP;
   const grid = $('[data-grid]');
   const state = { filter: 'all', q: '', list: [] };
@@ -15,12 +15,12 @@
   $$('[data-filter]').forEach((b) => ($('sup', b).textContent = counts[b.dataset.filter]));
   $('[data-total]').textContent = `${SP.products.length} products · 3 families`;
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
   function card(p) {
-    return `<article class="pcard" data-id="${esc(p.id)}" data-cursor="View" tabindex="0" role="button" aria-label="${esc(p.title)}: quick view">
+    const abs = new URL(p.image, location.href).href; // absolute, so the CSS mask resolves the same everywhere
+    return `<article class="pcard" data-id="${esc(p.id)}">
+      <button type="button" class="pcard__hit" data-cursor="View" aria-label="Quick view: ${esc(p.title)}"></button>
       <div class="pcard__top"><span class="pcard__code">${esc(p.code)}</span><span class="pcard__fam">${esc(SP.families[p.family].label)}</span></div>
-      <div class="pcard__img"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></div>
+      <div class="pcard__img"><span class="pcard__pic" style="--m:url('${esc(abs)}')"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></span></div>
       <div class="pcard__foot">
         <h3 class="pcard__name">${esc(p.family === 'foil' ? `${p.name}` : p.name)}</h3>
         <div class="pcard__tags">${p.family === 'foil' ? `<span>${esc(p.width)}</span><span>${esc(p.length)}</span>` : ''}${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}${p.placeholder ? '<span>Photo soon</span>' : ''}</div>
@@ -52,6 +52,9 @@
     window.ScrollTrigger && ScrollTrigger.refresh();
   }
 
+  // where the grid starts: the bottom of the hero (sticky elements report unreliable offsetTop values)
+  const gridTop = () => { const h = $('.cat-hero'); return h.offsetTop + h.offsetHeight; };
+
   // filters
   const pill = $('.filters__pill');
   function movePill() {
@@ -63,7 +66,7 @@
     state.filter = f;
     $$('[data-filter]').forEach((b) => { const on = b.dataset.filter === f; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
     movePill(); render();
-    if (scroll) scrollToTarget($('.toolbar').offsetTop - 0 + 1);
+    if (scroll) scrollToTarget(gridTop());
   }
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => { setFilter(b.dataset.filter, true); history.replaceState(null, '', b.dataset.filter === 'all' ? location.pathname : '#' + b.dataset.filter); }));
   window.addEventListener('resize', movePill);
@@ -81,11 +84,11 @@
     c.style.setProperty('--rx', (0.5 - y) * 8 + 'deg'); c.style.setProperty('--ry', (x - 0.5) * 10 + 'deg');
   });
   grid.addEventListener('pointerout', (e) => { const c = e.target.closest('.pcard'); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
-  grid.addEventListener('click', (e) => { if (e.target.closest('[data-add]')) return; const c = e.target.closest('.pcard'); if (c) openQV(c.dataset.id); });
-  grid.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pcard')) { e.preventDefault(); openQV(e.target.dataset.id); } });
+  grid.addEventListener('click', (e) => { const h = e.target.closest('.pcard__hit'); if (h) openQV(h.closest('.pcard').dataset.id); });
 
   // quick view
-  const qv = $('[data-qv]'); let cur = null, lastFocus = null;
+  const qv = $('[data-qv]'), qvPanel = $('.qv__panel', qv); let cur = null;
+  setInert(qv, true);
   function fillQV(p) {
     cur = p;
     const img = $('[data-qv-img]'); img.src = p.image; img.alt = p.title;
@@ -101,19 +104,20 @@
   function syncAdd() { const b = $('[data-qv-add]'); const inn = cur && window.SPEnquiry.has(cur.id); b.firstChild.nodeValue = inn ? 'Update enquiry ' : 'Add to enquiry '; }
   function openQV(id) {
     const p = SP.byId[id]; if (!p) return;
-    lastFocus = document.activeElement;
     fillQV(p);
-    qv.classList.add('is-open'); qv.setAttribute('aria-hidden', 'false');
-    lenis && lenis.stop();
+    if (qv.classList.contains('is-open')) return;
+    qv.classList.add('is-open'); setInert(qv, false); lock(); pushDialog(qvPanel, closeQV);
     history.replaceState(null, '', '#' + encodeURIComponent(id));
     setTimeout(() => $('.qv__close').focus(), 50);
   }
   function closeQV() {
     if (!qv.classList.contains('is-open')) return;
-    qv.classList.remove('is-open'); qv.setAttribute('aria-hidden', 'true');
-    lenis && lenis.start();
+    qv.classList.remove('is-open'); setInert(qv, true); unlock();
     history.replaceState(null, '', location.pathname + (state.filter !== 'all' ? '#' + state.filter : ''));
-    lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+    // return focus to the card for the product last shown (it may differ from the one opened)
+    const card = cur && grid.querySelector(`.pcard[data-id="${CSS.escape(cur.id)}"] .pcard__hit`);
+    popDialog(closeQV);
+    card && card.focus({ preventScroll: true });
   }
   function step(d) {
     const list = state.list.length ? state.list : SP.products;
@@ -144,9 +148,10 @@
     img.style.transform = 'scale(1.7)';
   });
   media.addEventListener('pointerleave', () => ($('[data-qv-img]').style.transform = ''));
+  // arrow keys page through products (Escape is handled by the shared dialog stack)
   document.addEventListener('keydown', (e) => {
-    if (!qv.classList.contains('is-open')) return;
-    if (e.key === 'Escape') closeQV();
+    if (!qv.classList.contains('is-open') || document.body.classList.contains('drawer-open')) return;
+    if (e.target.matches('input, textarea, select')) return;
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
   });
@@ -158,18 +163,44 @@
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) return;
-    if (SP.families[h]) { setFilter(h, false); setTimeout(() => scrollToTarget($('.toolbar').offsetTop + 1), 300); }
+    if (SP.families[h]) { setFilter(h, false); setTimeout(() => scrollToTarget(gridTop()), 300); }
     else if (SP.byId[h]) openQV(h);
+  }
+
+  /* ---------- hero orbit: a slow carousel of product cut-outs (desktop) ---------- */
+  const ring = $('[data-orbit]');
+  if (ring && hasGSAP && !reduce && matchMedia('(min-width: 1001px)').matches) {
+    const pick = ['8576-3', '6586', 'F30-150', '83166', '65220', 'PROMO-CF', '8342', 'F45-37'].map((id) => SP.byId[id]).filter((p) => p && !p.placeholder);
+    ring.innerHTML = pick.map((p) => `<div class="orbit__item"><img src="${esc(p.image)}" alt=""></div>`).join('');
+    const items = $$('.orbit__item', ring);
+    const o = { a: 0, tx: 0, ty: 0, x: 0, y: 0 };
+    let R = 0; const size = () => (R = ring.offsetWidth * 0.42); size(); addEventListener('resize', size);
+    addEventListener('pointermove', (e) => { o.tx = (e.clientY / innerHeight - 0.5) * -10; o.ty = (e.clientX / innerWidth - 0.5) * 14; }, { passive: true });
+    let on = true; new IntersectionObserver((es) => (on = es[0].isIntersecting)).observe(ring.parentNode);
+    gsap.from(ring.parentNode, { opacity: 0, scale: 0.6, duration: 2.2, ease: 'expo.out', delay: 0.5 });
+    gsap.ticker.add((t, dt) => {
+      if (!on) return;
+      o.a += dt * 0.012; o.x += (o.tx - o.x) * 0.05; o.y += (o.ty - o.y) * 0.05;
+      ring.style.transform = `rotateX(${-20 + o.x}deg) rotateY(${o.y}deg) rotateZ(6deg)`;
+      items.forEach((it, i) => {
+        const a = o.a + (i / items.length) * 360, r = (a * Math.PI) / 180, z = Math.cos(r);
+        it.style.transform = `rotateY(${a}deg) translateZ(${R}px) rotateY(${-a}deg) scale(${0.75 + 0.25 * (z + 1) / 2})`;
+        it.style.opacity = (0.35 + 0.65 * (z + 1) / 2).toFixed(3);
+        it.style.filter = z < -0.2 ? `blur(${((-z - 0.2) * 3).toFixed(2)}px)` : 'none';
+      });
+    });
   }
 
   // intro
   render(false);
   movePill();
+  const viaTransition = enterFromTransition();
   if (hasGSAP && !reduce) {
-    gsap.from('.cat-hero h1 .line > span', { yPercent: 115, rotate: 3, duration: 1.6, ease: 'expo.out', stagger: 0.1, delay: 0.1 });
-    gsap.from('.cat-hero .eyebrow, .cat-hero__row > *', { opacity: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.4 });
-    gsap.from('.nav > *', { opacity: 0, y: -20, duration: 1, stagger: 0.08, ease: 'expo.out', delay: 0.2 });
-    gsap.from($$('.pcard, .catgroup-title', grid), { opacity: 0, y: 70, duration: 1.2, ease: 'expo.out', stagger: 0.04, delay: 0.6, clearProps: 'opacity,transform' });
+    const d = viaTransition ? 0.45 : 0;
+    gsap.from('.cat-hero h1 .line > span', { yPercent: 115, rotate: 3, duration: 1.6, ease: 'expo.out', stagger: 0.1, delay: 0.1 + d });
+    gsap.from('.cat-hero .eyebrow, .cat-hero__row > *', { opacity: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.4 + d });
+    gsap.from('.nav > *', { opacity: 0, y: -20, duration: 1, stagger: 0.08, ease: 'expo.out', delay: 0.2 + d });
+    gsap.from($$('.pcard, .catgroup-title', grid), { opacity: 0, y: 70, duration: 1.2, ease: 'expo.out', stagger: 0.04, delay: 0.6 + d, clearProps: 'opacity,transform' });
     ScrollTrigger.create({ trigger: '.cat-hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: (s) => foil && foil.set('calm', 0.25 + s.progress * 0.7) });
     $$('.bigcta__stars svg').forEach((s, i) => gsap.fromTo(s, { y: 120, rotate: -40 }, { y: -160, rotate: 60, ease: 'none', scrollTrigger: { trigger: '.bigcta', start: 'top bottom', end: 'bottom top', scrub: true } }));
     gsap.from('.bigcta__title .line > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.bigcta', start: 'top 70%' } });

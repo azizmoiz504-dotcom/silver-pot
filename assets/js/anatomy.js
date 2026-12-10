@@ -64,7 +64,7 @@ function buildTray() {
         px = x + nx * o; pz = z + nz * o;
       }
       let y = pr.y;
-      if (pr.part === 'base') y = 0.012 * Math.sin(pr.s * Math.PI * 2) * (pr.s > 0.4 ? 1 : 0);
+      if (pr.part === 'base') y = pr.s > 0.5 ? 0.009 * Math.sin((pr.s - 0.5) * 2 * Math.PI) : 0;
       pos.push(px, y, pz);
       uv.push(t * 8, j / (prof.length - 1));
     }
@@ -103,6 +103,17 @@ function foilTexture() {
 
 function lidTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 700;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  drawLid(c);
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('700 120px "Inter Tight"'), document.fonts.load('500 30px "JetBrains Mono"')])
+      .then(() => { drawLid(c); t.needsUpdate = true; }).catch(() => {});
+  }
+  return t;
+}
+function drawLid(c) {
   const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1024, 700);
   g.addColorStop(0, '#fbfbf8'); g.addColorStop(1, '#ecebe6');
@@ -123,10 +134,6 @@ function lidTexture() {
   x.font = '500 30px "JetBrains Mono", monospace';
   x.fillStyle = '#5a5e7a';
   x.fillText('AJMAN · U.A.E. · SINCE 1997', 512, 530);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
 }
 
 function init(canvas) {
@@ -190,11 +197,25 @@ function init(canvas) {
   rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
   sx.fillStyle = rg; sx.fillRect(0, 0, 256, 256);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.01;
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.035;
   scene.add(shadow);
 
   group.position.y = 0;
   scene.add(group);
+
+  // hotspot anchors, in tray-local space, one per step
+  const rimX = tray.W / 2 + tray.flare + 0.1;
+  const anchors = [
+    { obj: lidPivot, v: new THREE.Vector3(0, 0.05, 0), label: 'Matching lid' },
+    { obj: group, v: new THREE.Vector3(rimX, tray.H, 0.12), label: 'Rolled rim' },
+    { obj: group, v: new THREE.Vector3(tray.W / 2 + tray.flare * 0.55 - 0.05, tray.H * 0.55, tray.D / 2 + tray.flare * 0.55 - 0.05), label: 'Corner pleats' },
+    { obj: group, v: new THREE.Vector3(0, 0.03, 0), label: 'Oven ↔ freezer' },
+    { obj: group, v: new THREE.Vector3(-rimX, tray.H, -0.1), label: '100% recyclable' },
+  ];
+  const hot = document.querySelector('.anatomy__hot'), hotLabel = hot && hot.querySelector('span');
+  const tmp = new THREE.Vector3();
+  let hotStep = -1;
+  const C = { warm: new THREE.Color(0xffe08a), rim: new THREE.Color(0x8fa0ff), hot: new THREE.Color(0xff7a2a), ice: new THREE.Color(0x8fd2ff), star: new THREE.Color(0xffe600) };
 
   // state driven by scroll (0..1)
   const S = { p: 0, mx: 0, my: 0 };
@@ -222,8 +243,10 @@ function init(canvas) {
 
   const ease = (t) => t * t * (3 - 2 * t);
   const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
-  let cur = { ry: 0, rx: 0, lift: 0, lrot: 0, lx: 0 };
+  let cur = { ry: 0, rx: 0, lift: 0, lrot: 0, lx: 0, spin: 0 };
   const clock = new THREE.Clock();
+  const tmpC = new THREE.Color();
+  let spinA = 0, lastP = -1, movedAt = 0;
 
   function render() {
     requestAnimationFrame(render);
@@ -232,7 +255,9 @@ function init(canvas) {
     const p = S.p;
     // timeline: closed -> lid lifts & swings away -> rotate through details -> lid returns
     const open = ease(seg(p, 0.08, 0.3)) * (1 - ease(seg(p, 0.86, 0.98)));
+    const step = Math.min(4, Math.floor(p * 5 * 0.999));
     const target = {
+      spin: step === 4 ? 0.5 : 0,
       ry: -0.55 + p * Math.PI * 1.25 + S.mx * 0.35,
       rx: 0.0 + ease(seg(p, 0.3, 0.55)) * 0.35 - ease(seg(p, 0.55, 0.8)) * 0.25 + S.my * 0.15,
       lift: open * (camera.aspect < 0.9 ? 0.75 : 1.35),
@@ -240,13 +265,37 @@ function init(canvas) {
       lx: open * (camera.aspect < 0.9 ? 0.25 : 0.9),
     };
     for (const k in cur) cur[k] += (target[k] - cur[k]) * 0.08;
-    group.rotation.y = cur.ry;
+    // the last step spins the tray a little faster: the endless loop
+    spinA += cur.spin * 0.02;
+    group.rotation.y = cur.ry + spinA;
     group.rotation.x = cur.rx;
     group.position.y = Math.sin(t * 1.2) * 0.03;
     lidPivot.position.set(cur.lx, tray.H + 0.035 + cur.lift, -cur.lx * 0.4);
     lidPivot.rotation.z = cur.lrot * 0.6;
     lidPivot.rotation.x = cur.lrot;
     shadow.scale.setScalar(1 - group.position.y * 0.5);
+
+    // step lighting: oven-hot to freezer-cold on step 4, a star-yellow rim on step 5
+    const thermal = 0.5 + 0.5 * Math.sin(t * 1.6);
+    warm.color.lerp(step === 3 ? tmpC.copy(C.hot).lerp(C.ice, thermal) : C.warm, 0.06);
+    warm.intensity += ((step === 3 ? 14 : 6) - warm.intensity) * 0.06;
+    rim.color.lerp(step === 4 ? C.star : C.rim, 0.05);
+    rim.intensity += ((step === 4 ? 3.2 : 1.6) - rim.intensity) * 0.05;
+
+    // hotspot: project the anchor for this step to screen space
+    if (hot) {
+      const a = anchors[step];
+      if (step !== hotStep) { hotStep = step; hot.classList.remove('is-on'); if (hotLabel) hotLabel.textContent = a.label; }
+      group.updateMatrixWorld();
+      tmp.copy(a.v).applyMatrix4(a.obj.matrixWorld).project(camera);
+      const r = canvas.getBoundingClientRect();
+      const sx = (tmp.x * 0.5 + 0.5) * r.width, sy = (-tmp.y * 0.5 + 0.5) * r.height;
+      hot.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+      if (p !== lastP) { lastP = p; movedAt = t; }
+      const settled = t - movedAt > 0.35; // shown once scrolling pauses
+      const ok = settled && p > 0.02 && p < 0.985 && tmp.z < 1;
+      if (ok !== hot.classList.contains('is-on')) hot.classList.toggle('is-on', ok);
+    }
     renderer.render(scene, camera);
   }
   render();

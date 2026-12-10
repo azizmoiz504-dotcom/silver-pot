@@ -15,6 +15,7 @@ uniform float uPress;      // mouse energy
 uniform float uCalm;       // 0 = crumpled, 1 = smooth
 uniform float uTint;       // brand tint amount
 uniform vec3  uDeep;       // deep colour (navy)
+uniform float uSweep;      // position of the travelling light band
 
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){
@@ -84,6 +85,10 @@ void main(){
   // vignette into the page colour
   float vig = smoothstep(1.25, 0.25, length((uv-0.5)*vec2(1.25,1.0)));
   col = mix(uDeep, col, vig);
+  // a band of light that travels across the sheet every few seconds, catching the facets
+  float band = (uv.x*0.85 + uv.y*0.45) - uSweep;
+  float catchL = pow(max(dot(r, normalize(vec3(-0.35, 0.25, 1.0))), 0.0), 3.0);
+  col += exp(-band*band*90.0) * (0.10 + 0.55*catchL) * vec3(1.0, 0.97, 0.9) * vig;
   // gentle film grain
   col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.02;
   gl_FragColor = vec4(col, 1.0);
@@ -109,12 +114,13 @@ void main(){
     const loc = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = {};
-    ['uRes', 'uTime', 'uMouse', 'uPress', 'uCalm', 'uTint', 'uDeep'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+    ['uRes', 'uTime', 'uMouse', 'uPress', 'uCalm', 'uTint', 'uDeep', 'uSweep'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
     const deep = opts.deep || [0.035, 0.043, 0.13];
     gl.uniform3f(U.uDeep, deep[0], deep[1], deep[2]);
 
     const state = { calm: opts.calm || 0, tint: opts.tint == null ? 1 : opts.tint, mx: 0.62, my: 0.45, tx: 0.62, ty: 0.45, press: 0.25, targetPress: 0.25 };
-    const quality = opts.quality || 0.6;
+    let quality = opts.quality || 0.6;
+    let dirty = true, frames = 0, slow = 0, lastNow = 0;
     let w = 0, h = 0, raf = 0, visible = true, t0 = performance.now();
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -124,6 +130,7 @@ void main(){
       h = Math.max(2, Math.floor(canvas.clientHeight * dpr));
       canvas.width = w; canvas.height = h;
       gl.viewport(0, 0, w, h);
+      dirty = true;
     }
     function onMove(e) {
       const r = canvas.getBoundingClientRect();
@@ -133,8 +140,19 @@ void main(){
     }
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      if (!visible) return;
+      if (!visible) { lastNow = 0; return; }
+      // adaptive resolution: if frames run long, render fewer pixels (never below 0.3)
+      if (lastNow && !reduce) {
+        const dt = now - lastNow;
+        if (dt < 200) { frames++; if (dt > 24) slow++; }
+        if (frames >= 45) { if (slow > 25 && quality > 0.3) { quality = Math.max(0.3, quality * 0.75); resize(); } frames = slow = 0; }
+      }
+      lastNow = now;
+      if (reduce && !dirty) return; // static frame for reduced motion
+      dirty = false;
       const t = reduce ? 8 : (now - t0) / 1000;
+      const cycle = 7.5, ph = (t % cycle) / cycle;
+      gl.uniform1f(U.uSweep, reduce ? -2.0 : -0.6 + ph * 3.2);
       state.mx += (state.tx - state.mx) * 0.06;
       state.my += (state.ty - state.my) * 0.06;
       state.press += (state.targetPress - state.press) * 0.04;
@@ -156,7 +174,7 @@ void main(){
     canvas.classList.add('is-live');
 
     return {
-      set(k, v) { state[k] = v; },
+      set(k, v) { state[k] = v; dirty = true; },
       destroy() { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', resize); window.removeEventListener('pointermove', onMove); },
     };
   }

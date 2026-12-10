@@ -8,12 +8,17 @@
   <meta name="theme-color" content="#06081c">
   <meta property="og:title" content="Silver Pot: Silver, shaped for every meal">
   <meta property="og:description" content="Aluminium containers, platters and foil from Ajman, U.A.E., made since 1997.">
-  <meta property="og:image" content="assets/img/service.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://azizmoiz504-dotcom.github.io/silver-pot/">
+  <meta property="og:image" content="https://azizmoiz504-dotcom.github.io/silver-pot/assets/img/service.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://azizmoiz504-dotcom.github.io/silver-pot/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.remove('no-js');try{if(sessionStorage.getItem('sp-pt'))document.documentElement.classList.add('pt-in')}catch(e){}</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"Silver Pot","legalName":"Al Mohamadi Light Industries Co. LLC","foundingDate":"1997","email":"info@silverpot.org","telephone":["+971 6 743 1314","+971 50 849 4521"],"address":{"@type":"PostalAddress","addressLocality":"Ajman","addressCountry":"AE"},"url":"https://silverpot.org"}
   </script>
@@ -26,8 +31,19 @@
   <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
 </svg>
 
+<a class="skip" href="#main">Skip to content</a>
+<!-- page transition -->
+<div class="pt" aria-hidden="true">
+  <div class="pt__stars">
+    <svg viewBox="0 0 100 100"><use href="#star" fill="#ED1C24"/></svg>
+    <svg viewBox="0 0 100 100"><use href="#star" fill="#FFE600"/></svg>
+    <svg viewBox="0 0 100 100"><use href="#star" fill="#FFFFFF"/></svg>
+  </div>
+</div>
+
 <!-- preloader -->
 <div class="loader" data-loader aria-hidden="true">
+  <div class="loader__bg"></div>
   <div class="loader__stars">
     <svg viewBox="0 0 100 100"><use href="#star" fill="#ED1C24"/></svg>
     <svg viewBox="0 0 100 100"><use href="#star" fill="#FFE600"/></svg>
@@ -37,7 +53,6 @@
   <div class="loader__label">Al Mohamadi Light Industries · Ajman</div>
   <div class="loader__bar"><i></i></div>
 </div>
-<div class="loader__curtain" aria-hidden="true"></div>
 
 <!-- nav -->
 <header class="nav" data-nav>
@@ -54,11 +69,11 @@
   </nav>
   <div class="nav__right">
     <button class="nav__enquiry" data-enquiry-open data-magnetic><span class="label">Enquiry</span><span class="count" data-enquiry-count>0</span></button>
-    <button class="nav__burger" data-menu-toggle aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <button class="nav__burger" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span></button>
   </div>
 </header>
 
-<div class="menu" aria-label="Menu">
+<div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Site menu">
   <nav>
     <a class="menu__big" href="#collection">Collection</a>
     <a class="menu__big" href="#anatomy">The <em>craft</em></a>
@@ -69,7 +84,7 @@
   <div class="menu__foot"><a href="tel:+97167431314">+971 6 743 1314</a><a href="mailto:info@silverpot.org">info@silverpot.org</a><span>Ajman · U.A.E.</span></div>
 </div>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <!-- ============ HERO ============ -->
   <section class="hero" id="top" data-theme="ink">
@@ -78,7 +93,7 @@
     <div class="hero__inner container">
       <p class="eyebrow hero__eyebrow"><span class="dot"></span> Ajman · United Arab Emirates · Since 1997</p>
       <h1 class="hero__title">
-        <span class="line"><span>Silver,<svg class="hero__star" viewBox="0 0 100 100" aria-hidden="true"><use href="#star" fill="#FFE600"/></svg></span></span>
+        <span class="line"><span><span class="hero__word" data-chars>Silver,</span><svg class="hero__star" viewBox="0 0 100 100" aria-hidden="true"><use href="#star" fill="#FFE600"/></svg></span></span>
         <span class="line"><span><em>shaped</em> for</span></span>
         <span class="line"><span>every meal.</span></span>
       </h1>
@@ -111,7 +126,7 @@
   </section>
 
   <!-- ============ MANIFESTO ============ -->
-  <section class="manifesto container" data-theme="ink" aria-labelledby="manifesto-label">
+  <section class="manifesto container" data-chapter="01 · Who we are" data-theme="ink" aria-labelledby="manifesto-label">
     <p class="eyebrow" id="manifesto-label">(01) · Who we are</p>
     <p class="manifesto__text" data-words>Since 1997, from the Emirate of Ajman, we have turned aluminium into the <em>quiet heroes</em> of the kitchen: containers that seal in warmth, platters that carry celebrations, and foil that keeps every meal the way it was made.</p>
     <div class="stats">
@@ -124,7 +139,7 @@
   </section>
 
   <!-- ============ ANATOMY (3D) ============ -->
-  <section class="anatomy" id="anatomy" data-theme="ink" aria-labelledby="anatomy-title">
+  <section class="anatomy" data-chapter="02 · The craft" data-chapter-quiet id="anatomy" data-theme="ink" aria-labelledby="anatomy-title">
     <div class="anatomy__pin">
       <div class="anatomy__grid" aria-hidden="true"></div>
       <div class="anatomy__head container">
@@ -141,12 +156,13 @@
         <li class="anatomy__step"><span class="n">04 / 05</span><h3>Oven to freezer</h3><p>Aluminium handles oven heat and freezer cold, so one container takes a meal from prep to delivery to reheat.</p></li>
         <li class="anatomy__step"><span class="n">05 / 05</span><h3>An endless loop</h3><p>Aluminium can be recycled again and again without losing its qualities. Rinse it, flatten it, send it back.</p></li>
       </ol>
+      <div class="anatomy__hot" aria-hidden="true"><i></i><span></span></div>
       <div class="anatomy__progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
   <!-- ============ COLLECTION (horizontal) ============ -->
-  <section class="collection" id="collection" data-theme="ink" aria-labelledby="collection-title">
+  <section class="collection" data-chapter="03 · The collection" id="collection" data-theme="ink" aria-labelledby="collection-title">
     <div class="collection__pin">
       <div class="collection__track">
         <div class="panel panel--intro">
@@ -157,6 +173,7 @@
         </div>
 
         <article class="panel panel--family" data-family="containers">
+          <span class="panel__bgnum" aria-hidden="true">01</span>
           <div>
             <div class="panel__index">01 · Aluminium containers</div>
             <h3 class="panel__title">Containers</h3>
@@ -174,6 +191,7 @@
         </article>
 
         <article class="panel panel--family" data-family="platters">
+          <span class="panel__bgnum" aria-hidden="true">02</span>
           <div>
             <div class="panel__index">02 · Aluminium platters</div>
             <h3 class="panel__title">Platters</h3>
@@ -191,6 +209,7 @@
         </article>
 
         <article class="panel panel--family" data-family="foil">
+          <span class="panel__bgnum" aria-hidden="true">03</span>
           <div>
             <div class="panel__index">03 · Aluminium foil</div>
             <h3 class="panel__title">Foil</h3>
@@ -218,7 +237,7 @@
   </section>
 
   <!-- ============ SERVICE ============ -->
-  <section class="service theme-paper-section" data-theme="paper" aria-labelledby="service-title">
+  <section class="service data-chapter="04 · In service" theme-paper-section" data-theme="paper" aria-labelledby="service-title">
     <div class="container service__grid">
       <figure class="service__media" data-cursor="Fresh">
         <img src="assets/img/service.webp" alt="Freshly prepared meals served in aluminium containers" loading="lazy">
@@ -240,7 +259,7 @@
   </section>
 
   <!-- ============ RANGE ============ -->
-  <section class="range theme-paper-section" data-theme="paper" aria-labelledby="range-title">
+  <section class="range data-chapter="05 · Beyond foil" theme-paper-section" data-theme="paper" aria-labelledby="range-title">
     <div class="container">
       <div class="range__head">
         <div>
@@ -275,7 +294,7 @@
   </section>
 
   <!-- ============ STORY ============ -->
-  <section class="story" id="story" data-theme="royal" aria-labelledby="story-title">
+  <section class="story" data-chapter="06 · Our story" id="story" data-theme="royal" aria-labelledby="story-title">
     <div class="story__year" aria-hidden="true">1997</div>
     <div class="container">
       <p class="eyebrow" style="color:rgba(255,255,255,.7)">(06) · Our story</p>
@@ -314,7 +333,7 @@
   </section>
 
   <!-- ============ RECYCLE ============ -->
-  <section class="recycle" data-theme="ink" aria-labelledby="recycle-title">
+  <section class="recycle" data-chapter="07 · Made to come back" data-theme="ink" aria-labelledby="recycle-title">
     <div class="container recycle__grid">
       <div>
         <p class="eyebrow">(07) · Made to come back</p>
@@ -362,7 +381,7 @@
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="contact" id="contact" data-theme="ink" aria-labelledby="contact-title">
+  <section class="contact" data-chapter="08 · Get in touch" id="contact" data-theme="ink" aria-labelledby="contact-title">
     <div class="container">
       <div class="contact__grid">
         <div>
@@ -374,12 +393,6 @@
             <li><span class="k">Email us</span><span class="v"><a href="mailto:info@silverpot.org">info@silverpot.org</a></span></li>
             <li><span class="k">WhatsApp</span><span class="v"><a href="https://wa.me/971508494521" target="_blank" rel="noopener">Chat with sales</a></span></li>
           </ul>
-          <div class="socials" aria-label="Social media">
-            <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17 5.8a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3zM12 2c-2.7 0-3.1 0-4.1.1C3.9 2.3 2.3 4 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.9 1.9 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.9-.2 5.6-1.9 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.9-1.9-5.6-5.8-5.8C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1-.1 1.3-.1 4-.1z"/></svg></a>
-            <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8z"/></svg></a>
-            <a href="#" aria-label="Pinterest"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.2-1.9 3.2-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1 0 12 2z"/></svg></a>
-            <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.8 3z"/></svg></a>
-          </div>
         </div>
 
         <form class="form" data-contact-form data-reveal>
